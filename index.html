@@ -98,6 +98,35 @@
     </nav>
   </header>
 
+  <!-- ============ Music ============ -->
+  <!-- Floating record, bottom right. Song and title come from CONFIG.music in js/main.js -->
+  <button class="player" id="player" type="button" aria-pressed="false" aria-label="Play music" hidden>
+    <span class="player__pill" aria-hidden="true">
+      <span class="player__pill-in">
+        <span class="player__eq"><i></i><i></i><i></i><i></i></span>
+        <span class="player__text"><small id="playerState">Tap to play</small><b id="playerTitle"></b></span>
+      </span>
+    </span>
+    <span class="player__notes" aria-hidden="true">
+      <svg viewBox="0 0 24 24" style="--x:8%;--dx:-16px;--r:-18deg;--s:15px;--dl:0s"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:44%;--dx:6px;--r:14deg;--s:18px;--dl:1.2s"><path d="M21 3v12.5a3.500 3.500 0 1 1-2-3.160V7.300l-9 1.800v8.400a3.500 3.500 0 1 1-2-3.160V5z"/></svg>
+      <svg viewBox="0 0 24 24" style="--x:70%;--dx:18px;--r:22deg;--s:13px;--dl:2.4s"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
+    </span>
+    <span class="player__record" aria-hidden="true">
+      <span class="player__halo"></span>
+      <span class="player__plate"></span>
+      <svg class="player__ring" viewBox="0 0 64 64">
+        <circle class="player__ring-track" cx="32" cy="32" r="30"/>
+        <circle class="player__ring-bar" id="playerBar" cx="32" cy="32" r="30" pathLength="100"/>
+      </svg>
+      <span class="player__disc"></span>
+      <span class="player__label">
+        <svg class="player__icon-play" viewBox="0 0 24 24"><path d="M8 4.500v15l12-7.500z"/></svg>
+        <svg class="player__icon-pause" viewBox="0 0 24 24"><path d="M6 4.500h4.200v15H6zM13.800 4.500H18v15h-4.200z"/></svg>
+      </span>
+    </span>
+  </button>
+
   <main id="top">
 
     <!-- ============ Hero ============ -->
