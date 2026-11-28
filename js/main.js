@@ -67,6 +67,16 @@ const CONFIG = {
       //   lines: [{ label: "Hashtag", text: "#TandihVasquezWedding" }] },
     ],
   },
+
+  // ---- Music -------------------------------------------------------------------
+  // The floating record in the bottom-right corner. Leave `src` as "" to remove it.
+  music: {
+    src: "HERE WE ARE Official Audio DearMelodyOriginal.mp3", // the song file, as named in the site folder
+    title: "Here We Are", // shown beside the record
+    artist: "",           // optional: shown on the phone's lock screen
+    volume: 0.7,          // 0 (silent) to 1 (full)
+    autoplay: true,       // start as the invitation opens. false = only when the guest taps the record
+  },
 };
 /* ----------------------------------------------------------- */
 
@@ -210,11 +220,16 @@ $$("[data-config]").forEach((el) => {
 const body = document.body;
 const nav = $("#nav");
 
+// Filled in by the music player further down; they do nothing when there is no song.
+const music = { start() {}, show() {} };
+
 function openInvitation() {
   if (body.classList.contains("is-open")) return;
   body.classList.add("is-open");
   body.classList.remove("is-locked");
+  music.start();
   setTimeout(() => nav.classList.add("is-shown"), reduceMotion ? 0 : 1800);
+  setTimeout(() => music.show(), reduceMotion ? 0 : 2400);
 }
 
 /* ---------- Passport: scratch the seal, the cover opens, the curtain parts ---------- */
@@ -284,6 +299,7 @@ function openInvitation() {
   function finish() {
     if (finished) return;
     finished = true;
+    music.start();                                                          // the song begins as the cover opens
     if (reduceMotion) { openInvitation(); return; }
     curtain.classList.add("is-scratched");                                  // foil melts away
     setTimeout(() => curtain.classList.add("is-booklet-open"), 750);       // cover swings open
@@ -316,6 +332,117 @@ function openInvitation() {
   paintFoil();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!drawing && !finished && !curtain.classList.contains("is-touched")) paintFoil(); });
   window.addEventListener("resize", () => { if (!finished && !curtain.classList.contains("is-touched")) paintFoil(); });
+})();
+
+/* ---------- Music: the floating record ---------- */
+(function musicPlayer() {
+  const cfg = CONFIG.music || {};
+  const player = $("#player");
+  if (!player || !cfg.src) return;
+
+  const bar = $("#playerBar");
+  const stateText = $("#playerState");
+  const level = Math.min(1, Math.max(0, cfg.volume == null ? 0.7 : cfg.volume));
+  const audio = new Audio();
+  audio.loop = true;
+  audio.preload = "auto";
+  audio.src = encodeURI(cfg.src);
+
+  $("#playerTitle").textContent = cfg.title || "Our song";
+  player.hidden = false;
+
+  let armed = false;         // the invitation has started opening, so the song may begin
+  let started = false;       // the song has played at least once
+  let userPaused = false;    // the guest pressed pause: never start it again on our own
+  let resumeOnReturn = false;
+  let fadeRaf = 0, peekTimer = 0;
+
+  // Ease the volume up instead of starting at full. (iPhones ignore page volume; the song simply starts.)
+  function fadeIn(ms) {
+    cancelAnimationFrame(fadeRaf);
+    const t0 = performance.now();
+    audio.volume = 0;
+    (function step(now) {
+      const p = Math.min(1, (now - t0) / ms);
+      audio.volume = level * p * p;
+      if (p < 1 && !audio.paused) fadeRaf = requestAnimationFrame(step);
+    })(t0);
+  }
+  function play() {
+    const attempt = audio.play();
+    if (attempt && attempt.catch) attempt.catch(() => {}); // blocked until the guest taps: handled by onGesture
+  }
+
+  // Open the "Now playing" ribbon for a few seconds
+  function peek(ms) {
+    clearTimeout(peekTimer);
+    player.classList.add("is-peek");
+    peekTimer = setTimeout(() => player.classList.remove("is-peek"), ms || 4200);
+  }
+
+  function sync() {
+    const playing = !audio.paused;
+    player.classList.toggle("is-playing", playing);
+    player.setAttribute("aria-pressed", String(playing));
+    player.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+    stateText.textContent = playing ? "Now playing" : "Tap to play";
+    if (player.classList.contains("is-shown")) peek();
+  }
+  audio.addEventListener("play", () => {
+    fadeIn(started ? 600 : 2600);
+    started = true;
+    stopListening();
+    sync();
+  });
+  audio.addEventListener("pause", () => { cancelAnimationFrame(fadeRaf); sync(); });
+  audio.addEventListener("timeupdate", () => {
+    if (audio.duration) bar.style.strokeDashoffset = (100 - (audio.currentTime / audio.duration) * 100).toFixed(2);
+  });
+
+  player.addEventListener("click", () => {
+    if (audio.paused) { userPaused = false; play(); }
+    else { userPaused = true; audio.pause(); }
+  });
+
+  // Phones only let sound start from inside a tap. If the first try was blocked
+  // (the cover can open mid-scratch, before the finger lifts), the next tap starts it.
+  const gestures = ["pointerup", "touchend", "click", "keydown"];
+  function onGesture(e) {
+    if (!armed || started || userPaused || player.contains(e.target)) return;
+    play();
+  }
+  function stopListening() { gestures.forEach((type) => window.removeEventListener(type, onGesture, true)); }
+  if (cfg.autoplay !== false) gestures.forEach((type) => window.addEventListener(type, onGesture, true));
+
+  music.start = () => {
+    if (cfg.autoplay === false || armed) return;
+    armed = true;
+    play();
+  };
+  music.show = () => {
+    player.classList.add("is-shown");
+    setTimeout(() => peek(5200), reduceMotion ? 0 : 1100);
+  };
+
+  // Quiet while the guest is in another tab or app; pick up again when they come back.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      resumeOnReturn = !audio.paused;
+      if (resumeOnReturn) audio.pause();
+    } else if (resumeOnReturn && !userPaused) {
+      resumeOnReturn = false;
+      play();
+    }
+  });
+
+  // Song name on the lock screen / media keys
+  if ("mediaSession" in navigator && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: cfg.title || "Our song",
+      artist: cfg.artist || "Tandih – Vasquez Wedding",
+      artwork: [{ src: "images/share-preview.jpg", sizes: "1200x630", type: "image/jpeg" }],
+    });
+  }
 })();
 
 // Every visit and every reload starts at the entrance, at the top of the page.
