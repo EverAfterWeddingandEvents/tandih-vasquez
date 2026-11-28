@@ -50,7 +50,7 @@ const CONFIG = {
       { name: "Casa Mercado Presidential", image: "", details: "", sleeps: "", rate: "₱21,500", extra: "", guests: "" },
     ],
     // QR shown under the room list for guests who want to pay for a room. Set image to "" to hide it.
-    pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room? Scan or save this QR to send your payment.",
+    pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
       lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
     booking: "", // e.g. "To book, message Contact Name at 09XX XXX XXXX." Hidden while empty.
   },
