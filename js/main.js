@@ -49,6 +49,9 @@ const CONFIG = {
       { name: "Casa Mercado Semi Presidential", image: "images/rooms/casa-mercado-semi-presidential.jpg", details: "", sleeps: "", rate: "₱20,000", extra: "", guests: "" },
       { name: "Casa Mercado Presidential", image: "", details: "", sleeps: "", rate: "₱21,500", extra: "", guests: "" },
     ],
+    // QR shown under the room list for guests who want to pay for a room. Set image to "" to hide it.
+    pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room? Scan or save this QR to send your payment.",
+      lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
     booking: "", // e.g. "To book, message Contact Name at 09XX XXX XXXX." Hidden while empty.
   },
 
@@ -170,7 +173,7 @@ $$("[data-config]").forEach((el) => {
     return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" fill="#3d4429" role="img" aria-label="Sample QR code placeholder">${cells}${eye(0, 0)}${eye(n - 7, 0)}${eye(0, n - 7)}` +
       `<text x="${n / 2 + 0.3}" y="13.6" text-anchor="middle" fill="#a4553f" font-family="Aboreto, Georgia, serif" font-size="3.4" letter-spacing=".6">SAMPLE</text></svg>`;
   }
-  CONFIG.qr.list.forEach((item, i) => {
+  function qrCard(item, i) {
     const card = el("article", "scan__card reveal");
     card.style.setProperty("--d", `${(i % 3) * 0.12}s`);
     const code = el("div", "scan__code");
@@ -195,8 +198,12 @@ $$("[data-config]").forEach((el) => {
     const lines = el("dl", "scan__lines");
     rows(lines, item.lines);
     card.appendChild(lines);
-    $("#qrList").appendChild(card);
-  });
+    return card;
+  }
+  CONFIG.qr.list.forEach((item, i) => $("#qrList").appendChild(qrCard(item, i)));
+  const pay = CONFIG.rooms.pay;
+  if (pay && pay.image) $("#roomsPay").appendChild(qrCard(pay, 0));
+  else $("#roomsPay").hidden = true;
 })();
 
 /* ---------- Opening curtain ---------- */
