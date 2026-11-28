@@ -738,6 +738,31 @@ body.is-open .scrollcue { opacity: .8; }
   border-top: 1px solid rgba(198, 161, 91, .45);
 }
 
+/* Phones: each room becomes a compact row (photo left, details right) to keep the list short */
+@media (max-width: 600px) {
+  .rooms { grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+  .room {
+    grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; align-content: center; justify-items: start;
+    padding: 10px 14px 10px 10px; text-align: left; border-radius: 10px;
+  }
+  .room::before { display: none; }
+  .room__photo { grid-column: 1; grid-row: 1 / span 4; align-self: center; aspect-ratio: 1; margin-bottom: 0; }
+  .room__photo--none .room__key { width: 40px; height: 40px; padding: 9px; margin-bottom: 6px; }
+  .room__photo--none span { font-size: .5rem; letter-spacing: .14em; text-align: center; }
+  .room > :not(.room__photo) { grid-column: 2; }
+  .room .arch__num { align-self: end; font-size: .56rem; }
+  .room h3 { margin-top: 2px; font-size: 1rem; letter-spacing: .08em; }
+  .room .arch__rule { display: none; }
+  .room > p { font-size: .88rem; line-height: 1.4; }
+  .room .arch__facts, .room .arch__facts--one {
+    grid-template-columns: repeat(2, auto); justify-content: start; gap: 4px 18px;
+    margin-top: 8px; padding: 8px 0 0; align-self: start;
+  }
+  .room .arch__facts dt { font-size: .54rem; letter-spacing: .16em; }
+  .room .arch__facts dd { font-size: .92rem; }
+  .room__guests { margin-top: 8px; padding-top: 8px; }
+}
+
 /* ==========================================================
    QR codes
    ========================================================== */
