@@ -53,6 +53,25 @@ const CONFIG = {
     pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
       lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
     booking: "", // e.g. "To book, message Contact Name at 09XX XXX XXXX." Hidden while empty.
+    // Other places to stay outside the venue. Each one gets its own heading and room cards below the venue rooms.
+    nearby: [
+      {
+        name: "Travelbee Heritage Inn",
+        tag: "Outside Dakak",
+        intro: "A stay outside the resort, about 25 to 30 minutes from Dakak.",
+        address: "Ma. Clara St. corner Retiro St., Banonong, Dapitan City, Zamboanga del Norte",
+        list: [
+          { name: "Standard Hive Double", image: "images/rooms/travelbee-standard-double.jpg", details: "1 double bed", sleeps: "1 to 2", rate: "₱1,280", extra: "₱600", guests: "" },
+          { name: "Standard Hive Twin", image: "images/rooms/travelbee-standard-twin.jpg", details: "2 single beds", sleeps: "1 to 2", rate: "₱1,280", extra: "₱600", guests: "" },
+          { name: "Deluxe Hive", image: "images/rooms/travelbee-deluxe.jpg", details: "1 double bed and 1 single bed, in adjoining rooms", sleeps: "1 to 2", rate: "₱1,680", extra: "₱600", guests: "" },
+        ],
+        notes: [
+          { label: "Rates", text: "Per night, inclusive of taxes and plated breakfast. Published rates, subject to change." },
+          { label: "Check-in · Check-out", text: "2:00 PM · 12:00 NN" },
+          { label: "To book", text: "0917 888 6783 · 0931 716 4740 · reservations@travelbee.ph" },
+        ],
+      },
+    ],
   },
 
   qr: {
@@ -132,7 +151,7 @@ $$("[data-config]").forEach((el) => {
   $("#roomsIntro").hidden = !rooms.intro;
   $("#roomsBooking").textContent = rooms.booking;
   $("#roomsBooking").hidden = !rooms.booking;
-  rooms.list.forEach((room, i) => {
+  function roomCard(room, i) {
     const card = el("article", "room reveal");
     card.style.setProperty("--d", `${(i % 3) * 0.12}s`);
     const photo = el("div", "room__photo");
@@ -162,7 +181,25 @@ $$("[data-config]").forEach((el) => {
       guests.append(el("small", "", "Reserved for"), el("span", "", room.guests));
       card.appendChild(guests);
     }
-    $("#roomsList").appendChild(card);
+    return card;
+  }
+  rooms.list.forEach((room, i) => $("#roomsList").appendChild(roomCard(room, i)));
+  (rooms.nearby || []).forEach((place) => {
+    const block = el("div", "stay__nearby");
+    const head = el("div", "stay__head reveal");
+    if (place.tag) head.append(el("span", "arch__num", place.tag));
+    head.append(el("h3", "", place.name));
+    if (place.address) head.append(el("p", "stay__addr", place.address));
+    if (place.intro) head.append(el("p", "stay__intro", place.intro));
+    const list = el("div", "rooms");
+    place.list.forEach((room, i) => list.appendChild(roomCard(room, i)));
+    block.append(head, list);
+    if (place.notes && place.notes.length) {
+      const notes = el("dl", "chart__notes stay__facts reveal");
+      rows(notes, place.notes);
+      block.appendChild(notes);
+    }
+    $("#roomsNearby").appendChild(block);
   });
 
   // QR codes
