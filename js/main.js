@@ -49,8 +49,8 @@ const CONFIG = {
       { name: "Casa Mercado Semi Presidential", image: "images/rooms/casa-mercado-semi-presidential.jpg", details: "", sleeps: "", rate: "₱20,000", extra: "", guests: "" },
       { name: "Casa Mercado Presidential", image: "", details: "", sleeps: "", rate: "₱21,500", extra: "", guests: "" },
     ],
-    // QR shown under the room list for guests who want to pay for a room. Set image to "" to hide it.
-    pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
+    // QR shown once at the end of the Rooms section (after the nearby stays) for guests who want to pay for a room. Set image to "" to hide it.
+    pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room at Dakak or Travelbee? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
       lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
     booking: "", // e.g. "To book, message Contact Name at 09XX XXX XXXX." Hidden while empty.
     // Other places to stay outside the venue. Each one gets its own heading and room cards below the venue rooms.
@@ -70,9 +70,6 @@ const CONFIG = {
           { label: "Check-in · Check-out", text: "2:00 PM · 12:00 NN" },
           { label: "Inn contact", text: "0917 888 6783 · 0931 716 4740 · reservations@travelbee.ph" },
         ],
-        // Same QR as the venue rooms. Set image to "" to hide it.
-        pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room at Travelbee? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
-          lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
       },
     ],
   },
@@ -201,11 +198,6 @@ $$("[data-config]").forEach((el) => {
       const notes = el("dl", "chart__notes stay__facts reveal");
       rows(notes, place.notes);
       block.appendChild(notes);
-    }
-    if (place.pay && place.pay.image) {
-      const pay = el("div", "stay__pay");
-      pay.appendChild(qrCard(place.pay, 0));
-      block.appendChild(pay);
     }
     $("#roomsNearby").appendChild(block);
   });
