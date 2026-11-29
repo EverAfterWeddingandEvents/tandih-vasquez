@@ -68,8 +68,11 @@ const CONFIG = {
         notes: [
           { label: "Rates", text: "Per night, inclusive of taxes and plated breakfast. Published rates, subject to change." },
           { label: "Check-in · Check-out", text: "2:00 PM · 12:00 NN" },
-          { label: "To book", text: "0917 888 6783 · 0931 716 4740 · reservations@travelbee.ph" },
+          { label: "Inn contact", text: "0917 888 6783 · 0931 716 4740 · reservations@travelbee.ph" },
         ],
+        // Same QR as the venue rooms. Set image to "" to hide it.
+        pay: { title: "Book a Room", image: "images/qr-gift-pnb.png", caption: "Wish to book a room at Travelbee? Scan or save this QR to send your payment, then message the couple with your transfer confirmation and your room of choice.",
+          lines: [{ label: "PNB · InstaPay", text: "Tandih – Vasquez Wedding · Account ending 7048" }] },
       },
     ],
   },
@@ -198,6 +201,11 @@ $$("[data-config]").forEach((el) => {
       const notes = el("dl", "chart__notes stay__facts reveal");
       rows(notes, place.notes);
       block.appendChild(notes);
+    }
+    if (place.pay && place.pay.image) {
+      const pay = el("div", "stay__pay");
+      pay.appendChild(qrCard(place.pay, 0));
+      block.appendChild(pay);
     }
     $("#roomsNearby").appendChild(block);
   });
