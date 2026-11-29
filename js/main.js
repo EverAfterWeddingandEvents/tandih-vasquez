@@ -22,14 +22,14 @@ const CONFIG = {
   // to remove the "Sample only" label from the section.
 
   map: {
-    sample: true,
-    place: "Venue Name",
-    address: "Street / Barangay, City, Province",
-    link: "",  // Google Maps → Share → Copy link. The button stays greyed out while empty.
-    embed: "", // Google Maps → Share → Embed a map → copy only the https://… address inside src="…". Empty shows the drawn placeholder.
+    sample: false,
+    place: "Dakak Beachside Golf & Resort",
+    address: "Brgy. Taguilon, Dapitan City, Zamboanga del Norte 7101",
+    link: "https://www.google.com/maps/search/?api=1&query=Dakak+Beachside+Golf+%26+Resort%2C+Taguilon%2C+Dapitan+City",  // Google Maps → Share → Copy link. The button stays greyed out while empty.
+    embed: "https://www.google.com/maps?q=Dakak+Beachside+Golf+%26+Resort%2C+Taguilon%2C+Dapitan+City&z=13&output=embed", // Google Maps → Share → Embed a map → copy only the https://… address inside src="…". Empty shows the drawn placeholder.
     notes: [
-      { label: "From the airport", text: "About 00 minutes by car from the nearest airport." },
-      { label: "Parking", text: "Free parking is available at the venue." },
+      { label: "Getting there", text: "From Zamboanga City, travel by land to Dapitan City, then on to Dakak in Brgy. Taguilon." },
+      { label: "Resort contact", text: "0905 315 2600 · reservation@dakakgolfresort.ph" },
     ],
   },
 
