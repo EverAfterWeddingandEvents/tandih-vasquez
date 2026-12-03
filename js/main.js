@@ -7,14 +7,46 @@ const CONFIG = {
   // Wedding day. Add the ceremony time once it is set, e.g. "2027-01-08T16:00:00"
   date: "2027-01-08T00:00:00",
   couplePhoto: "images/couple-sample.jpg", // SAMPLE photo from the moodboard: swap in the couple's own photo. "" shows the T&V monogram instead.
-  venue: "",          // e.g. "Venue name, City" — shows "To be announced" while empty
+  venue: "Dakak Beachfront", // ceremony venue — shows "To be announced" while empty
   ceremonyTime: "",   // e.g. "4:00 PM"
   receptionTime: "",  // e.g. "6:00 PM"
-  receptionVenue: "", // leave "" if it is the same place and you'd rather not repeat it — it shows "To be announced"
+  receptionVenue: "Rizal Hall, Dakak Park & Beach Resort", // shows "To be announced" while empty
   // RSVP: paste a form endpoint that accepts a POST (Formspree, Getform, Basin…).
   // While empty, the form validates but tells the guest RSVPs are not open yet.
   // For Google Sheets: deploy apps-script/Code.gs as a web app and paste its /exec URL here.
   rsvpEndpoint: "https://script.google.com/macros/s/AKfycbzpRMy20N4PSGYWauLWS8gsMTE1E8wqaLDAbzXLiHoiBOAdNTNYvMRMJ8AHwtxlBmSd/exec",
+
+  // ---- Entourage ---------------------------------------------------------------
+  // Names still to come are written as "To follow": replace them once confirmed.
+  entourage: {
+    couple: [
+      { role: "The Bride", name: "Angelika I. Vasquez" },
+      { role: "The Groom", name: "Mohammad Shahid B. Tandih" },
+    ],
+    parents: [
+      { role: "Parents of the Bride", names: ["Ramon Rudy H. Vasquez", "Nida I. Vasquez"] },
+      { role: "Parents of the Groom", names: ["Omar Tandih", "Latifa Bagis Tandih"] },
+    ],
+    // Each row is shown side by side on wide screens. A group with one name is centered.
+    groups: [
+      [
+        { role: "Witnesses", names: ["Al-Ashri H. Bagis", "Ejil A. Imlan", "Mujahid C. Jajurie", "To follow"] },
+        { role: "Sponsors", names: ["To follow"] },
+      ],
+      [
+        { role: "Maid of Honor", names: ["Graces I. Vasquez"] },
+        { role: "Best Man", names: ["Benjamin Uttoh"] },
+      ],
+      [
+        { role: "Bridesmaids", names: ["Dr. Varsha Joelle Ijirani", "Dr. Devee JF Carpio", "Venise Joelle Ijirani", "Daisy Rose Sabuero"] },
+        { role: "Groomsmen", names: ["Japeth Jay Ijirani", "Mohammad Binladen Musalam", "Mohammad Absar Kadil", "To follow"] },
+      ],
+      [
+        { role: "Banner Bearer", names: ["Charle Patrick F. Vasquez"] },
+        { role: "Flower Girls", names: ["To follow"] },
+      ],
+    ],
+  },
 
   // ---- Map, Rooms and QR codes -------------------------------------------------
   // Blocks marked `sample: true` hold SAMPLE content so the couple can see the format.
@@ -71,6 +103,23 @@ const CONFIG = {
           { label: "Inn contact", text: "0917 888 6783 · 0931 716 4740 · reservations@travelbee.ph" },
         ],
       },
+      {
+        // A package, not a room list: `list` stays empty and `includes` shows what the rate covers.
+        name: "Fantasyland Package A",
+        tag: "Stay & play",
+        intro: "An overnight package for guests who would like to visit Fantasyland while in Dapitan.",
+        address: "",
+        list: [],
+        price: { amount: "₱1,999", per: "per person", note: "Minimum of 10 guests" },
+        includes: [
+          "Overnight stay at GFL Suites",
+          "River cruise with plated lunch",
+          "Plated set dinner",
+          "All-access Fantasyland experience",
+          "Set breakfast",
+        ],
+        notes: [],
+      },
     ],
   },
 
@@ -90,9 +139,9 @@ const CONFIG = {
   // ---- Music -------------------------------------------------------------------
   // The floating record in the bottom-right corner. Leave `src` as "" to remove it.
   music: {
-    src: "HERE WE ARE Official Audio DearMelodyOriginal.mp3", // the song file, as named in the site folder
-    title: "Here We Are", // shown beside the record
-    artist: "",           // optional: shown on the phone's lock screen
+    src: "Ed Sheeran - Tenerife Sea (Filtered Instrumental).mp3", // the song file, as named in the site folder
+    title: "Tenerife Sea", // shown beside the record
+    artist: "Ed Sheeran",  // optional: shown on the phone's lock screen
     volume: 0.7,          // 0 (silent) to 1 (full)
     autoplay: true,       // start as the invitation opens. false = only when the guest taps the record
   },
@@ -191,9 +240,27 @@ $$("[data-config]").forEach((el) => {
     head.append(el("h3", "", place.name));
     if (place.address) head.append(el("p", "stay__addr", place.address));
     if (place.intro) head.append(el("p", "stay__intro", place.intro));
-    const list = el("div", "rooms");
-    place.list.forEach((room, i) => list.appendChild(roomCard(room, i)));
-    block.append(head, list);
+    block.append(head);
+    if (place.list && place.list.length) {
+      const list = el("div", "rooms");
+      place.list.forEach((room, i) => list.appendChild(roomCard(room, i)));
+      block.append(list);
+    }
+    if (place.includes && place.includes.length) {
+      const pack = el("article", "pack reveal");
+      if (place.price) {
+        const price = el("p", "pack__price");
+        price.append(el("b", "", place.price.amount), el("span", "", place.price.per));
+        pack.append(price);
+        if (place.price.note) pack.append(el("p", "pack__note", place.price.note));
+      }
+      const rule = el("span", "arch__rule", "✦");
+      rule.setAttribute("aria-hidden", "true");
+      const items = el("ul", "pack__list");
+      place.includes.forEach((item) => items.appendChild(el("li", "", item)));
+      pack.append(rule, el("span", "arch__num", "Package includes"), items);
+      block.append(pack);
+    }
     if (place.notes && place.notes.length) {
       const notes = el("dl", "chart__notes stay__facts reveal");
       rows(notes, place.notes);
@@ -201,6 +268,33 @@ $$("[data-config]").forEach((el) => {
     }
     $("#roomsNearby").appendChild(block);
   });
+
+  // Entourage
+  const party = CONFIG.entourage;
+  const partyBody = $("#entourageBody");
+  function partyGroup(group, cls) {
+    const box = el("div", `party__group reveal ${cls || ""}`.trim());
+    box.append(el("h3", "arch__num", group.role));
+    const names = el("ul", "party__names");
+    (group.names || [group.name]).forEach((name) => {
+      const pending = /^to follow$/i.test(name);
+      names.appendChild(el("li", pending ? "is-pending" : "", pending ? "To follow" : name));
+    });
+    box.append(names);
+    return box;
+  }
+  function partyRow(groups, cls) {
+    const row = el("div", "party__row");
+    groups.forEach((group, i) => {
+      const box = partyGroup(group, cls);
+      box.style.setProperty("--d", `${i * 0.12}s`);
+      row.appendChild(box);
+    });
+    partyBody.appendChild(row);
+  }
+  partyRow(party.couple, "party__group--lead");
+  partyRow(party.parents);
+  party.groups.forEach((groups) => partyRow(groups));
 
   // QR codes
   // Stand-in drawing used until a real QR image is supplied. It is not a working code.
@@ -477,7 +571,7 @@ function openInvitation() {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: cfg.title || "Our song",
       artist: cfg.artist || "Tandih – Vasquez Wedding",
-      artwork: [{ src: "images/share-preview.jpg", sizes: "1200x630", type: "image/jpeg" }],
+      artwork: [{ src: "images/share-photo.jpg", sizes: "1200x630", type: "image/jpeg" }],
     });
   }
 })();
