@@ -7,6 +7,7 @@ const CONFIG = {
   // Wedding day. Add the ceremony time once it is set, e.g. "2027-01-08T16:00:00"
   date: "2027-01-08T00:00:00",
   couplePhoto: "images/couple-sample.jpg", // SAMPLE photo from the moodboard: swap in the couple's own photo. "" shows the T&V monogram instead.
+  scratchPhoto: "images/share-photo.jpg", // Photo revealed under the gold seal on the passport cover (same as the link-preview image). "" uses couplePhoto.
   venue: "Dakak Beachfront", // ceremony venue — shows "To be announced" while empty
   ceremonyTime: "",   // e.g. "4:00 PM"
   receptionTime: "",  // e.g. "6:00 PM"
@@ -601,11 +602,13 @@ $$("[data-split]").forEach((el) => {
 });
 
 /* ---------- Couple photo: hero frame, passport seal, passport ID page ---------- */
-if (CONFIG.couplePhoto) {
+if (CONFIG.couplePhoto || CONFIG.scratchPhoto) {
   $$("img.js-couple").forEach((img) => {
+    const src = (img.dataset.photo === "scratch" && CONFIG.scratchPhoto) || CONFIG.couplePhoto;
+    if (!src) return;
     const show = () => { img.hidden = false; img.parentElement.classList.add("has-photo"); };
     img.addEventListener("load", show);
-    img.src = CONFIG.couplePhoto;
+    img.src = src;
     if (img.complete && img.naturalWidth) show();
   });
 }
