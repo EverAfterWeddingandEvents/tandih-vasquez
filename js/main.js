@@ -30,8 +30,9 @@ const CONFIG = {
     // Each row is shown side by side on wide screens. A group with one name is centered.
     groups: [
       [
-        { role: "Witnesses", names: ["Al-Ashri H. Bagis", "Ejil A. Imlan", "Mujahid C. Jajurie", "To follow"] },
-        { role: "Sponsors", names: ["To follow"] },
+        { role: "Witnesses", names: ["Dr. Ejil A. Imlan", "Engr. Al-Ashri H. Bagis", "Councilor Mujahid C. Jajurie", "Crizamille Laureen P. Jajurie", "To follow"] },
+        // Sponsors are hidden for now. To bring them back, add this line under Witnesses:
+        // { role: "Sponsors", names: ["To follow"] },
       ],
       [
         { role: "Maid of Honor", names: ["Graces I. Vasquez"] },
@@ -42,8 +43,8 @@ const CONFIG = {
         { role: "Groomsmen", names: ["Japeth Jay Ijirani", "Mohammad Binladen Musalam", "Mohammad Absar Kadil", "To follow"] },
       ],
       [
-        { role: "Banner Bearer", names: ["Charle Patrick F. Vasquez"] },
-        { role: "Flower Girls", names: ["To follow"] },
+        { role: "Banner Bearer", names: ["Patrick Charles F. Vasquez"] },
+        { role: "Flower Girls", names: ["Aliyah Sabrin Kadil", "Sofia Aurora B. Baquiran"] },
       ],
     ],
   },
